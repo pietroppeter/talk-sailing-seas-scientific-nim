@@ -184,8 +184,14 @@ opens every slide in headless Chromium at the deck's size
 (1050 by 700 pixels, Quarto's proportions), with the same
 settings in the address, and writes `<h>-<v>.webp`
 (about 5 MB for this talk; png is four times as much).
-The blog post uses a screenshot where there is one,
-and a frame where there is none:
+The site takes them in CI, after the build: on a phone
+a frame shrinks the slide but not what the deck draws
+around it (the logo, the agenda bar), so the first
+version, with frames only, looked wrong there.
+Both open the deck with `?blog=1`, which leaves those
+out (`blogViewJs` marks the page, the deck's style does
+the rest). The blog post uses a screenshot where there
+is one, and a frame where there is none:
 """
 
 nbShowCode excerpt("    if slideImages.len > 0:")

@@ -320,6 +320,8 @@ const voyageDeckJs* = when slideTheme == "chart": """
 (() => {
   const bar = document.getElementById("voyage-agenda");
   const printing = /print-pdf/.test(location.search);
+  // in the blog post (?blog=1, blogpost.nim): no agenda bar either, the names stay on the charts
+  const noBar = printing || /[?&]blog=/.test(location.search);
   const slides = Reveal.getSlides();
   const mapOf = s => s.querySelector(".map-slide .chart-stage[data-current]");
   // the island of every slide: the one of the last map slide before it (-1 before the first map)
@@ -333,7 +335,7 @@ const voyageDeckJs* = when slideTheme == "chart": """
   bar.innerHTML = names.map(n => "<span></span>").join("");
   [...bar.children].forEach((e, k) => { e.textContent = names[k]; });
   if (names.length) bar.children[mainland].style.order = "-1"; // at the start: the trip starts there
-  if (!printing && names.length) document.body.classList.add("voyage-agenda");
+  if (!noBar && names.length) document.body.classList.add("voyage-agenda");
   const spans = () => [...bar.children];
   const sail = (section, onMap) => {
     const b = bar.getBoundingClientRect();
@@ -370,7 +372,7 @@ const voyageDeckJs* = when slideTheme == "chart": """
     }
   }
   const update = () => {
-    if (printing || !names.length) return;
+    if (noBar || !names.length) return;
     const section = Reveal.getCurrentSlide();
     if (!section) return;
     const i = slides.indexOf(section), n = islandOf[i];

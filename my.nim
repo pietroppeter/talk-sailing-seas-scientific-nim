@@ -286,6 +286,10 @@ template imageLeftStyle* =
 body:has(.slides section.present > .img-left) #agileLabLogo {
   display: none;
 }
+/* the deck in the blog post (?blog=1, blogpost.nim): the logo is for the room */
+html.blog-view #agileLabLogo {
+  display: none;
+}
 """
 
 const agileLogoHtml = """
@@ -393,6 +397,7 @@ func agileNbDocToHtml(blk: NbBlock, nb: Nb): string =
     """<html lang="en-us">"""
     nb.renderPartial("head", docJson)
     "<body>"
+    blogViewJs # ?blog=1 (the blog post, blogpost.nim): no logo, no agenda bar
     agileMainToHtml(doc, nb)
     agileLogoHtml
     voyageDeckJs # the agenda bar and the course drawing itself, on the chart deck (themes.nim)
