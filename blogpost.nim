@@ -156,7 +156,7 @@ const blogPostCss* = """
 
 ## the deck's settings in its address, read by reveal.js over its own: the slide as it is at its
 ## last fragment, nothing to click, no keys taken from the page
-const frameQuery* = "?controls=false&progress=false&slideNumber=false&fragments=false" &
+const frameQuery* = "?blog=1&controls=false&progress=false&slideNumber=false&fragments=false" &
   "&keyboard=false&touch=false&overview=false&help=false&mouseWheel=false&hash=false&history=false"
 
 newNbBlock(NbBlogSlide of NbContainer):
@@ -205,6 +205,11 @@ const frameScript = """<script>
 })();
 </script>"""
 
+## The deck's side: a deck opened with `?blog=1` in its address (a frame of the blog post, or
+## scripts/blog-shots.sh) gets the class `blog-view` on its `<html>`, so that its style can
+## leave out what is only for the room (a logo, an agenda bar): put this in the deck's page.
+const blogViewJs* = """<script>if (/[?&]blog=/.test(location.search)) document.documentElement.classList.add("blog-view");</script>"""
+
 newNbBlock(NbBlogFrames):
   toHtml:
     frameScript
@@ -233,12 +238,18 @@ template nbSaveAsBlogPost*(sourceFileRel, ttitle, tdeckUrl: string, slideImages 
   ## with the title `ttitle`, then `setup` (run on the new page's `nb`: a theme, a style, an
   ## opening), then the slides, each with its notes. `tdeckUrl` is the deck's address from
   ## the page; `slideImages` a folder of screenshots (see the top of this module).
+  ## `nbBlogSlides` in `setup` puts the slides there, so that `setup` can also write what
+  ## comes after them (a closing section); without it they come after `setup`.
   block:
     let deckDoc = nb.doc
     nbInit(thisFileRel = sourceFileRel)
     let slides = blogSlides(deckDoc, nb.doc.srcDir.string)
+    var slidesAdded = false
+    template nbBlogSlides() {.inject, used.} =
+      nb.addBlogSlides(slides, tdeckUrl, slideImages)
+      slidesAdded = true
     nb.doc.context["title"] = %ttitle
     setup
     nb.doc.context["stylesheet"] = %(nb.doc.context{"stylesheet"}.getStr & "\n<style>\n" & blogPostCss & "</style>")
-    nb.addBlogSlides(slides, tdeckUrl, slideImages)
+    if not slidesAdded: nb.addBlogSlides(slides, tdeckUrl, slideImages)
     nbSave

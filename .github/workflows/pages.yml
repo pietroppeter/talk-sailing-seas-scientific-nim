@@ -53,6 +53,14 @@ jobs:
       - name: Build slides, deep dives and talk log
         # every page, then checks that no page loads anything from the network (see the script)
         run: nim r --hints:off build.nim
+      - name: Screenshots of the slides for the blog post
+        # the blog post (blog.nim) shows a screenshot of each slide (in place of the live deck in a
+        # frame, which a phone shrinks badly), taken from the deck just built; then the deck and the
+        # blog post again, now with them (about 4 minutes; Pillow makes them webp)
+        run: |
+          sudo apt-get install -y python3-pil
+          CHROMIUM=google-chrome bash scripts/blog-shots.sh
+          nim r --hints:off build.nim slides
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs

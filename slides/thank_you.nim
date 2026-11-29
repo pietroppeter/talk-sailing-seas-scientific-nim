@@ -139,6 +139,8 @@ template thankYouSlide* =
             return
           makeDots()
         inc t
+        if document.documentElement.classList.contains("blog-view"):
+          t = back - 1 # in the blog post (?blog=1): "Thank You!", still
         let m = (t div period) mod messages.len # which message this loop shows
         clear() # transparent, so the slide's background and logo show through
         noStroke()

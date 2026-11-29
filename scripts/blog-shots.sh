@@ -13,7 +13,7 @@ set -euo pipefail
 deck=$(realpath "${1:-docs/slides.html}"); outdir=$(realpath -m "${2:-docs/images/blog}"); scale=${3:-1.5}
 mkdir -p "$outdir"
 chromium=${CHROMIUM:-$(ls /opt/pw-browsers/chromium 2>/dev/null || command -v chromium || command -v chromium-browser || command -v google-chrome)}
-query="?controls=false&progress=false&slideNumber=false&fragments=false&transition=none"
+query="?blog=1&controls=false&progress=false&slideNumber=false&fragments=false&transition=none"
 
 # reveal.js slide addresses h/v, in deck order (a slide that is not a vertical stack is h/0)
 mapfile -t addrs < <(python3 - "$deck" <<'PY'
